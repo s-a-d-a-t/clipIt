@@ -1,0 +1,138 @@
+.clipit-backdrop {
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.clipit-popup {
+    width: 440px;
+    max-height: 540px;
+    background-color: #242424;
+    color: #f2f2f2;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.clipit-header {
+    spacing: 6px;
+    margin-bottom: 8px;
+}
+
+.clipit-title {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.clipit-header-btn {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e6e6e6;
+}
+
+.clipit-header-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.clipit-header-btn:checked {
+    background-color: #c061cb;
+    color: #ffffff;
+}
+
+.clipit-search {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f2f2f2;
+    margin-bottom: 8px;
+}
+
+.clipit-search:focus {
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.clipit-scroll {
+    max-height: 410px;
+}
+
+.clipit-list {
+    spacing: 4px;
+}
+
+.clipit-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+    margin: 6px 4px 2px 4px;
+}
+
+.clipit-row {
+    border-radius: 8px;
+    padding: 6px 8px;
+    spacing: 6px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.clipit-row:selected,
+.clipit-row:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.clipit-row-main {
+    text-align: left;
+}
+
+.clipit-item-text {
+    font-size: 12px;
+    color: #f2f2f2;
+}
+
+.clipit-item-meta {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 2px;
+}
+
+.clipit-thumb {
+    width: 56px;
+    height: 42px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.25);
+    margin-right: 10px;
+}
+
+.clipit-thumb-fallback {
+    margin-right: 10px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.clipit-action-btn {
+    padding: 5px;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.clipit-action-btn:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.clipit-action-btn:checked {
+    color: #f6d32d;
+}
+
+.clipit-delete-btn:hover {
+    color: #f66151;
+}
+
+.clipit-empty {
+    padding: 32px 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-align: center;
+}

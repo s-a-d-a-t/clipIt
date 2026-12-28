@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.clipit" path="/org/gnome/shell/extensions/clipit/">
+    <key name="history-limit" type="i">
+      <default>50</default>
+      <range min="10" max="500"/>
+      <summary>Maximum unpinned history items</summary>
+      <description>Maximum number of unpinned clipboard entries to retain.</description>
+    </key>
+    <key name="private-mode" type="b">
+      <default>false</default>
+      <summary>Private mode</summary>
+      <description>Pause clipboard monitoring when enabled.</description>
+    </key>
+    <key name="toggle-shortcut" type="as">
+      <default>['&lt;Super&gt;v']</default>
+      <summary>Toggle popup shortcut</summary>
+      <description>Keyboard shortcut to open or close the ClipIt popup.</description>
+    </key>
+  </schema>
+</schemalist>
