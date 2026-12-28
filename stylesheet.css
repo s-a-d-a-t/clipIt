@@ -4,7 +4,7 @@
 
 .clipit-popup {
     width: 440px;
-    max-height: 540px;
+    max-height: 560px;
     background-color: #242424;
     color: #f2f2f2;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -51,6 +51,38 @@
 
 .clipit-search:focus {
     border-color: rgba(255, 255, 255, 0.35);
+}
+
+.clipit-filter-bar {
+    spacing: 6px;
+    margin-bottom: 8px;
+}
+
+.clipit-filter-btn {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.clipit-filter-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.clipit-filter-btn:checked {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.clipit-private-banner {
+    font-size: 11px;
+    color: #f8e45c;
+    background-color: rgba(246, 211, 45, 0.14);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
 }
 
 .clipit-scroll {

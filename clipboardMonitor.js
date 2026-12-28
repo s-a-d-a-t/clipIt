@@ -10,7 +10,7 @@ const IMAGE_MIME_TYPES = [
     'image/gif',
 ];
 
-const MAX_IMAGE_BYTES = 20 * 1024 * 1024; // 20 MiB safety cap
+const DEFAULT_MAX_IMAGE_BYTES = 20 * 1024 * 1024; // 20 MiB safety cap
 const SUPPRESS_TIMEOUT_MS = 400;
 
 /**
@@ -25,6 +25,8 @@ export class ClipboardMonitor {
 
         this._enabled = false;
         this._paused = false;
+        this._captureImages = true;
+        this._maxImageBytes = DEFAULT_MAX_IMAGE_BYTES;
         this._readGeneration = 0;
 
         this._suppressNext = false;
@@ -69,6 +71,14 @@ export class ClipboardMonitor {
 
     isPaused() {
         return this._paused;
+    }
+
+    setCaptureImages(enabled) {
+        this._captureImages = Boolean(enabled);
+    }
+
+    setMaxImageBytes(bytes) {
+        this._maxImageBytes = Math.max(1024 * 1024, bytes);
     }
 
     /**
@@ -156,7 +166,9 @@ export class ClipboardMonitor {
 
         const gen = ++this._readGeneration;
 
-        const imageMime = IMAGE_MIME_TYPES.find(mime => mimetypes.includes(mime));
+        const imageMime = this._captureImages
+            ? IMAGE_MIME_TYPES.find(mime => mimetypes.includes(mime))
+            : null;
         if (imageMime) {
             this._readImage(imageMime, gen);
             return;
@@ -179,7 +191,7 @@ export class ClipboardMonitor {
                 return;
             }
             const size = bytes.get_size();
-            if (size === 0 || size > MAX_IMAGE_BYTES) {
+            if (size === 0 || size > this._maxImageBytes) {
                 return;
             }
             this._onImage(imageMime, bytes);

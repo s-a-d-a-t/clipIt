@@ -13,6 +13,7 @@ export default class ClipItExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._storage = new Storage();
+        this._signalIds = [];
 
         this._history = new HistoryManager(this._storage, {
             limit: this._settings.get_int('history-limit'),
@@ -23,11 +24,21 @@ export default class ClipItExtension extends Extension {
 
         this._monitor = new ClipboardMonitor({
             onText: text => {
-                this._history?.addText(text);
+                if (this._settings?.get_boolean('ignore-whitespace-only') && text.trim().length === 0) {
+                    return;
+                }
+                const entry = this._history?.addText(text);
+                if (entry && this._settings?.get_boolean('notify-on-copy')) {
+                    Main.notify('ClipIt', `Captured text (${text.length} chars)`);
+                }
             },
             onImage: async (mimeType, bytes) => {
                 try {
-                    await this._history?.addImage(mimeType, bytes);
+                    const entry = await this._history?.addImage(mimeType, bytes);
+                    if (entry && this._settings?.get_boolean('notify-on-copy')) {
+                        const kb = (bytes.get_size() / 1024).toFixed(1);
+                        Main.notify('ClipIt', `Captured image (${mimeType}, ${kb} KB)`);
+                    }
                 } catch (err) {
                     console.error(`[ClipIt] Failed to save image: ${err.message}`);
                 }
@@ -37,7 +48,7 @@ export default class ClipItExtension extends Extension {
             },
         });
 
-        this._monitor.setPaused(this._settings.get_boolean('private-mode'));
+        this._syncSettings();
 
         this._popup = new ClipItPopup({
             historyManager: this._history,
@@ -52,13 +63,17 @@ export default class ClipItExtension extends Extension {
             },
         });
 
-        this._limitChangedId = this._settings.connect('changed::history-limit', () => {
+        this._connectSetting('changed::history-limit', () => {
             this._history?.setLimit(this._settings.get_int('history-limit'));
         });
-
-        this._privateChangedId = this._settings.connect('changed::private-mode', () => {
-            const paused = this._settings.get_boolean('private-mode');
-            this._monitor?.setPaused(paused);
+        this._connectSetting('changed::private-mode', () => {
+            this._monitor?.setPaused(this._settings.get_boolean('private-mode'));
+        });
+        this._connectSetting('changed::capture-images', () => {
+            this._monitor?.setCaptureImages(this._settings.get_boolean('capture-images'));
+        });
+        this._connectSetting('changed::max-image-size-mb', () => {
+            this._monitor?.setMaxImageBytes(this._settings.get_int('max-image-size-mb') * 1024 * 1024);
         });
 
         Main.wm.addKeybinding(
@@ -82,14 +97,12 @@ export default class ClipItExtension extends Extension {
     disable() {
         Main.wm.removeKeybinding('toggle-shortcut');
 
-        if (this._settings && this._limitChangedId) {
-            this._settings.disconnect(this._limitChangedId);
-            this._limitChangedId = 0;
+        if (this._settings && this._signalIds) {
+            for (const id of this._signalIds) {
+                this._settings.disconnect(id);
+            }
         }
-        if (this._settings && this._privateChangedId) {
-            this._settings.disconnect(this._privateChangedId);
-            this._privateChangedId = 0;
-        }
+        this._signalIds = [];
 
         if (this._popup) {
             this._popup.destroy();
@@ -107,21 +120,36 @@ export default class ClipItExtension extends Extension {
         console.log('[ClipIt] Disabled');
     }
 
+    _connectSetting(signal, handler) {
+        const id = this._settings.connect(signal, handler);
+        this._signalIds.push(id);
+    }
+
+    _syncSettings() {
+        this._monitor.setPaused(this._settings.get_boolean('private-mode'));
+        this._monitor.setCaptureImages(this._settings.get_boolean('capture-images'));
+        this._monitor.setMaxImageBytes(this._settings.get_int('max-image-size-mb') * 1024 * 1024);
+    }
+
     async _restoreEntry(entry) {
         if (!entry || !this._monitor) {
             return;
         }
 
         if (entry.type === 'text') {
-            this._monitor.setText(entry.text);
+            if (this._monitor.setText(entry.text) && this._settings?.get_boolean('notify-on-restore')) {
+                Main.notify('ClipIt', 'Restored text to clipboard');
+            }
             return;
         }
 
         if (entry.type === 'image') {
             try {
                 const bytes = await this._history.loadImageBytes(entry);
-                if (bytes) {
-                    this._monitor.setImage(entry.mimeType, bytes);
+                if (bytes && this._monitor.setImage(entry.mimeType, bytes)) {
+                    if (this._settings?.get_boolean('notify-on-restore')) {
+                        Main.notify('ClipIt', 'Restored image to clipboard');
+                    }
                 }
             } catch (err) {
                 console.error(`[ClipIt] Failed to restore image: ${err.message}`);

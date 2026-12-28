@@ -39,6 +39,10 @@ function makePreviewText(text) {
     return `${collapsed.slice(0, MAX_PREVIEW_CHARS - 1)}…`;
 }
 
+function isUrl(text) {
+    return /^https?:\/\/\S+$/i.test(text.trim());
+}
+
 /**
  * Compact, keyboard-navigable clipboard history popup.
  */
@@ -59,7 +63,9 @@ export class ClipItPopup {
         this._isOpen = false;
         this._grab = null;
         this._selectedIndex = 0;
+        this._filterType = 'all';
         this._rows = [];
+        this._filterButtons = {};
 
         this._buildUI();
     }
@@ -119,7 +125,7 @@ export class ClipItPopup {
         });
         this._privateBtn.connect('clicked', () => {
             this._onTogglePrivate();
-            this._updatePrivateButton();
+            this._updatePrivateUI();
         });
         header.add_child(this._privateBtn);
 
@@ -149,6 +155,38 @@ export class ClipItPopup {
             return this._onKeyPress(event);
         });
         this._panel.add_child(this._searchEntry);
+
+        // Filter tabs
+        const filterBar = new St.BoxLayout({
+            style_class: 'clipit-filter-bar',
+            x_expand: true,
+        });
+        this._panel.add_child(filterBar);
+
+        for (const [key, label] of [['all', 'All'], ['text', 'Text'], ['image', 'Images']]) {
+            const btn = new St.Button({
+                label,
+                style_class: 'clipit-filter-btn',
+                can_focus: false,
+            });
+            btn.connect('clicked', () => {
+                this._filterType = key;
+                this._selectedIndex = 0;
+                this._updateFilterButtons();
+                this.refresh();
+            });
+            this._filterButtons[key] = btn;
+            filterBar.add_child(btn);
+        }
+
+        // Private mode notice banner
+        this._privateBanner = new St.Label({
+            text: 'Private Mode is active — new copies are not saved.',
+            style_class: 'clipit-private-banner',
+            visible: false,
+            x_expand: true,
+        });
+        this._panel.add_child(this._privateBanner);
 
         // Scrollable list
         this._scrollView = new St.ScrollView({
@@ -191,8 +229,10 @@ export class ClipItPopup {
         this._backdrop.set_size(monitor.width, monitor.height);
 
         this._searchEntry.set_text('');
+        this._filterType = 'all';
         this._selectedIndex = 0;
-        this._updatePrivateButton();
+        this._updateFilterButtons();
+        this._updatePrivateUI();
         this.refresh();
 
         this._backdrop.show();
@@ -223,14 +263,17 @@ export class ClipItPopup {
         this._rows = [];
 
         const query = this._searchEntry.get_text();
-        const matches = this._history.search(query);
+        let matches = this._history.search(query);
+        if (this._filterType !== 'all') {
+            matches = matches.filter(e => e.type === this._filterType);
+        }
 
         const pinned = matches.filter(e => e.pinned);
         const recent = matches.filter(e => !e.pinned);
 
         if (pinned.length === 0 && recent.length === 0) {
             const emptyLabel = new St.Label({
-                text: query.trim()
+                text: query.trim() || this._filterType !== 'all'
                     ? 'No matching clipboard items.'
                     : 'Clipboard history is empty.\nCopy text or an image to get started.',
                 style_class: 'clipit-empty',
@@ -260,13 +303,24 @@ export class ClipItPopup {
         this._updateSelectionHighlight();
     }
 
-    _updatePrivateButton() {
+    _updatePrivateUI() {
         const active = this._isPrivateMode();
         this._privateBtn.label = active ? 'Private: ON' : 'Private';
+        this._privateBanner.visible = active;
         if (active) {
             this._privateBtn.add_style_pseudo_class('checked');
         } else {
             this._privateBtn.remove_style_pseudo_class('checked');
+        }
+    }
+
+    _updateFilterButtons() {
+        for (const [key, btn] of Object.entries(this._filterButtons)) {
+            if (key === this._filterType) {
+                btn.add_style_pseudo_class('checked');
+            } else {
+                btn.remove_style_pseudo_class('checked');
+            }
         }
     }
 
@@ -342,8 +396,10 @@ export class ClipItPopup {
             });
             textLabel.clutter_text.line_wrap = true;
             metaBox.add_child(textLabel);
+
+            const prefix = isUrl(entry.text) ? 'URL · ' : '';
             metaBox.add_child(new St.Label({
-                text: `${entry.text.length} chars · ${formatRelativeTime(entry.createdAt)}`,
+                text: `${prefix}${entry.text.length} chars · ${formatRelativeTime(entry.createdAt)}`,
                 style_class: 'clipit-item-meta',
             }));
             contentBox.add_child(metaBox);
@@ -409,8 +465,28 @@ export class ClipItPopup {
         }
     }
 
+    _scrollToSelected() {
+        const item = this._rows[this._selectedIndex];
+        const adj = this._scrollView?.vadjustment;
+        if (!item || !adj) {
+            return;
+        }
+        const box = item.row.get_allocation_box();
+        const pageTop = adj.value;
+        const pageBottom = pageTop + adj.page_size;
+
+        if (box.y1 < pageTop) {
+            adj.value = box.y1;
+        } else if (box.y2 > pageBottom) {
+            adj.value = Math.max(0, box.y2 - adj.page_size);
+        }
+    }
+
     _onKeyPress(event) {
         const symbol = event.get_key_symbol();
+        const state = event.get_state();
+        const ctrl = (state & Clutter.ModifierType.CONTROL_MASK) !== 0;
+        const shift = (state & Clutter.ModifierType.SHIFT_MASK) !== 0;
 
         if (symbol === Clutter.KEY_Escape) {
             this.close();
@@ -421,6 +497,7 @@ export class ClipItPopup {
             if (this._rows.length > 0) {
                 this._selectedIndex = (this._selectedIndex + 1) % this._rows.length;
                 this._updateSelectionHighlight();
+                this._scrollToSelected();
             }
             return Clutter.EVENT_STOP;
         }
@@ -429,6 +506,25 @@ export class ClipItPopup {
             if (this._rows.length > 0) {
                 this._selectedIndex = (this._selectedIndex - 1 + this._rows.length) % this._rows.length;
                 this._updateSelectionHighlight();
+                this._scrollToSelected();
+            }
+            return Clutter.EVENT_STOP;
+        }
+
+        if (ctrl && (symbol === Clutter.KEY_p || symbol === Clutter.KEY_P)) {
+            const item = this._rows[this._selectedIndex];
+            if (item) {
+                this._history.togglePin(item.entry.id);
+                this.refresh();
+            }
+            return Clutter.EVENT_STOP;
+        }
+
+        if (symbol === Clutter.KEY_Delete && (shift || this._searchEntry.get_text().length === 0)) {
+            const item = this._rows[this._selectedIndex];
+            if (item) {
+                this._history.deleteEntry(item.entry.id);
+                this.refresh();
             }
             return Clutter.EVENT_STOP;
         }
@@ -459,5 +555,6 @@ export class ClipItPopup {
         this._panel = null;
         this._listBox = null;
         this._rows = [];
+        this._filterButtons = {};
     }
 }

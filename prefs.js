@@ -14,6 +14,7 @@ export default class ClipItPreferences extends ExtensionPreferences {
         });
         window.add(page);
 
+        // History section
         const historyGroup = new Adw.PreferencesGroup({
             title: 'Clipboard History',
             description: 'Configure how ClipIt stores and monitors clipboard items.',
@@ -41,6 +42,63 @@ export default class ClipItPreferences extends ExtensionPreferences {
         settings.bind('private-mode', privateRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         historyGroup.add(privateRow);
 
+        // Capture rules section
+        const captureGroup = new Adw.PreferencesGroup({
+            title: 'Capture Rules',
+            description: 'Control what clipboard content is saved.',
+        });
+        page.add(captureGroup);
+
+        const captureImagesRow = new Adw.SwitchRow({
+            title: 'Capture Images',
+            subtitle: 'Save copied images and screenshots',
+        });
+        settings.bind('capture-images', captureImagesRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        captureGroup.add(captureImagesRow);
+
+        const maxImageRow = new Adw.SpinRow({
+            title: 'Max Image Size (MB)',
+            subtitle: 'Skip images larger than this limit (1–50 MB)',
+            adjustment: new Gtk.Adjustment({
+                lower: 1,
+                upper: 50,
+                step_increment: 1,
+                page_increment: 5,
+                value: settings.get_int('max-image-size-mb'),
+            }),
+        });
+        settings.bind('max-image-size-mb', maxImageRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        captureGroup.add(maxImageRow);
+
+        const ignoreWhitespaceRow = new Adw.SwitchRow({
+            title: 'Ignore Whitespace-Only Text',
+            subtitle: 'Do not save copies containing only spaces or blank lines',
+        });
+        settings.bind('ignore-whitespace-only', ignoreWhitespaceRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        captureGroup.add(ignoreWhitespaceRow);
+
+        // Notifications section
+        const notifyGroup = new Adw.PreferencesGroup({
+            title: 'Notifications',
+            description: 'Optional desktop notifications for clipboard activity.',
+        });
+        page.add(notifyGroup);
+
+        const notifyCopyRow = new Adw.SwitchRow({
+            title: 'Notify on Copy Capture',
+            subtitle: 'Show a message notification when a new copy is saved',
+        });
+        settings.bind('notify-on-copy', notifyCopyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        notifyGroup.add(notifyCopyRow);
+
+        const notifyRestoreRow = new Adw.SwitchRow({
+            title: 'Notify on Restore',
+            subtitle: 'Show a message notification when restoring an item',
+        });
+        settings.bind('notify-on-restore', notifyRestoreRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        notifyGroup.add(notifyRestoreRow);
+
+        // Shortcut section
         const shortcutGroup = new Adw.PreferencesGroup({
             title: 'Shortcut',
         });

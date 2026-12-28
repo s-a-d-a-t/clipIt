@@ -17,5 +17,31 @@
       <summary>Toggle popup shortcut</summary>
       <description>Keyboard shortcut to open or close the ClipIt popup.</description>
     </key>
+    <key name="notify-on-copy" type="b">
+      <default>false</default>
+      <summary>Notify when capturing copy</summary>
+      <description>Show a desktop notification when ClipIt captures a new clipboard item.</description>
+    </key>
+    <key name="notify-on-restore" type="b">
+      <default>false</default>
+      <summary>Notify when restoring item</summary>
+      <description>Show a desktop notification when restoring an item to the clipboard.</description>
+    </key>
+    <key name="capture-images" type="b">
+      <default>true</default>
+      <summary>Capture copied images</summary>
+      <description>Save copied images and screenshots to clipboard history.</description>
+    </key>
+    <key name="ignore-whitespace-only" type="b">
+      <default>true</default>
+      <summary>Ignore whitespace-only text</summary>
+      <description>Skip saving text copies that contain only spaces, tabs, or newlines.</description>
+    </key>
+    <key name="max-image-size-mb" type="i">
+      <default>20</default>
+      <range min="1" max="50"/>
+      <summary>Maximum image size (MB)</summary>
+      <description>Ignore copied images larger than this size in megabytes.</description>
+    </key>
   </schema>
 </schemalist>
