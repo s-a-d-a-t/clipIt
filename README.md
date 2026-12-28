@@ -2,6 +2,13 @@
 
 A lightweight, native GNOME Shell 46 clipboard history extension for Ubuntu 24.04 (Wayland).
 
+## Tech Stack
+
+* **Language & Runtime:** JavaScript (ES Modules) running on GJS
+* **Target Environment:** GNOME Shell 46 on Wayland (Ubuntu 24.04 LTS)
+* **UI & Styling:** GNOME Shell Toolkit (`St`), `Clutter`, `Libadwaita` (`Adw`) & `GTK 4` (preferences), CSS
+* **Platform APIs:** `Meta.Selection` & `St.Clipboard` (clipboard), `Gio` & `GLib` (async file I/O, SHA-256 hashing), `GdkPixbuf` (thumbnails), `GSettings` (preferences)
+
 ## Features
 
 * **Text & Image Capture:** Automatically detects copied text, URLs, screenshots, and images via `Meta.Selection` and `St.Clipboard`.
