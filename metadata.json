@@ -2,7 +2,7 @@
   "uuid": "clipit@local",
   "name": "ClipIt",
   "description": "Lightweight clipboard history extension for GNOME Shell 46.",
-  "shell-version": ["46"],
+  "shell-version": ["45", "46", "47", "48", "49"],
   "settings-schema": "org.gnome.shell.extensions.clipit",
   "version": 1
 }

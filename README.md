@@ -1,11 +1,11 @@
 # ClipIt
 
-A lightweight, native GNOME Shell 46 clipboard history extension for Ubuntu 24.04 (Wayland).
+A lightweight, native clipboard history extension for GNOME Shell 45–49 (Ubuntu 23.10+, 24.04 LTS, 24.10+, and other GNOME Linux distributions).
 
 ## Tech Stack
 
 * **Language & Runtime:** JavaScript (ES Modules) running on GJS
-* **Target Environment:** GNOME Shell 46 on Wayland (Ubuntu 24.04 LTS)
+* **Target Environment:** GNOME Shell 45–49 on Wayland or X11 (tested on Ubuntu 24.04 LTS / GNOME 46 Wayland)
 * **UI & Styling:** GNOME Shell Toolkit (`St`), `Clutter`, `Libadwaita` (`Adw`) & `GTK 4` (preferences), CSS
 * **Platform APIs:** `Meta.Selection` & `St.Clipboard` (clipboard), `Gio` & `GLib` (async file I/O, SHA-256 hashing), `GdkPixbuf` (thumbnails), `GSettings` (preferences)
 
@@ -40,7 +40,7 @@ A lightweight, native GNOME Shell 46 clipboard history extension for Ubuntu 24.0
 
 ```text
 clipIt/
-├── metadata.json          # Extension metadata (GNOME Shell 46)
+├── metadata.json          # Extension metadata (GNOME Shell 45–49)
 ├── extension.js           # Lifecycle, top-bar menu, keybinding, settings wiring
 ├── clipboardMonitor.js    # Isolated Meta.Selection & St.Clipboard wrapper
 ├── historyManager.js      # Deduplication, pinning, search, history limits

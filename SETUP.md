@@ -1,14 +1,14 @@
 # ClipIt Setup & Usage Guide
 
-This guide explains how to install, configure, and use **ClipIt** from GitHub on Ubuntu 24.04 LTS (GNOME Shell 46, Wayland).
+This guide explains how to install, configure, and use **ClipIt** from GitHub on modern GNOME Shell distributions (GNOME 45–49, including Ubuntu 23.10+, 24.04 LTS, 24.10+, Fedora, Arch, and Debian).
 
 ## Requirements
 
-* Ubuntu 24.04 LTS with GNOME Shell 46 (Wayland)
+* GNOME Shell 45–49 (Wayland or X11)
 * `git`
 * `glib-compile-schemas` (included in `libglib2.0-bin` / `libglib2.0-dev-bin`)
 
-If `glib-compile-schemas` is not installed:
+If `glib-compile-schemas` is not installed (Ubuntu/Debian):
 
 ```bash
 sudo apt update && sudo apt install -y git libglib2.0-bin
