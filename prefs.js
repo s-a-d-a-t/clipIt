@@ -42,6 +42,13 @@ export default class ClipItPreferences extends ExtensionPreferences {
         settings.bind('private-mode', privateRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         historyGroup.add(privateRow);
 
+        const autoPasteRow = new Adw.SwitchRow({
+            title: 'Auto-Paste on Select',
+            subtitle: 'Automatically paste into the active app when you press Enter or click an item',
+        });
+        settings.bind('auto-paste', autoPasteRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        historyGroup.add(autoPasteRow);
+
         // Capture rules section
         const captureGroup = new Adw.PreferencesGroup({
             title: 'Capture Rules',

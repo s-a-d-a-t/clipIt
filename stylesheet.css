@@ -3,8 +3,8 @@
 }
 
 .clipit-popup {
-    width: 440px;
-    max-height: 560px;
+    width: 520px;
+    max-height: 620px;
     background-color: #242424;
     color: #f2f2f2;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -19,14 +19,14 @@
 }
 
 .clipit-title {
-    font-size: 13px;
+    font-size: 18px;
     font-weight: 700;
 }
 
 .clipit-header-btn {
-    padding: 4px 10px;
+    padding: 6px 14px;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: 14px;
     background-color: rgba(255, 255, 255, 0.08);
     color: #e6e6e6;
 }
@@ -41,8 +41,9 @@
 }
 
 .clipit-search {
-    padding: 7px 10px;
+    padding: 10px 14px;
     border-radius: 8px;
+    font-size: 16px;
     background-color: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: #f2f2f2;
@@ -59,9 +60,9 @@
 }
 
 .clipit-filter-btn {
-    padding: 3px 10px;
+    padding: 5px 14px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 14px;
     background-color: rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.72);
 }
@@ -77,7 +78,7 @@
 }
 
 .clipit-private-banner {
-    font-size: 11px;
+    font-size: 14px;
     color: #f8e45c;
     background-color: rgba(246, 211, 45, 0.14);
     border-radius: 6px;
@@ -94,7 +95,7 @@
 }
 
 .clipit-section-label {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.55);
     margin: 6px 4px 2px 4px;
@@ -102,8 +103,8 @@
 
 .clipit-row {
     border-radius: 8px;
-    padding: 6px 8px;
-    spacing: 6px;
+    padding: 8px 10px;
+    spacing: 8px;
     background-color: rgba(255, 255, 255, 0.04);
 }
 
@@ -117,19 +118,19 @@
 }
 
 .clipit-item-text {
-    font-size: 12px;
+    font-size: 16px;
     color: #f2f2f2;
 }
 
 .clipit-item-meta {
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.55);
-    margin-top: 2px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 4px;
 }
 
 .clipit-thumb {
-    width: 56px;
-    height: 42px;
+    width: 64px;
+    height: 48px;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -163,8 +164,8 @@
 }
 
 .clipit-empty {
-    padding: 32px 12px;
-    font-size: 12px;
+    padding: 36px 14px;
+    font-size: 16px;
     color: rgba(255, 255, 255, 0.6);
     text-align: center;
 }

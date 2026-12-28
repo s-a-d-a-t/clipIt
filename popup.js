@@ -231,11 +231,11 @@ export class ClipItPopup {
         this._selectedIndex = 0;
         this._updateFilterButtons();
         this._updatePrivateUI();
-        this.refresh();
 
         this._backdrop.show();
         this._grab = Main.pushModal(this._backdrop);
         this._isOpen = true;
+        this.refresh();
         this._searchEntry.grab_key_focus();
     }
 
@@ -250,10 +250,12 @@ export class ClipItPopup {
             this._grab = null;
         }
         this._backdrop.hide();
+        this._listBox?.destroy_all_children();
+        this._rows = [];
     }
 
     refresh() {
-        if (!this._listBox) {
+        if (!this._isOpen || !this._listBox) {
             return;
         }
 

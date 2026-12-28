@@ -43,5 +43,10 @@
       <summary>Maximum image size (MB)</summary>
       <description>Ignore copied images larger than this size in megabytes.</description>
     </key>
+    <key name="auto-paste" type="b">
+      <default>true</default>
+      <summary>Auto-paste on select</summary>
+      <description>Automatically paste the selected item into the active window after restoring it.</description>
+    </key>
   </schema>
 </schemalist>

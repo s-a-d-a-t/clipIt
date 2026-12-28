@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -19,6 +20,8 @@ export default class ClipItExtension extends Extension {
         this._storage = new Storage();
         this._signalIds = [];
         this._restoreTimeoutId = 0;
+        this._pasteTimeoutId = 0;
+        this._virtualKeyboard = null;
 
         this._history = new HistoryManager(this._storage, {
             limit: this._settings.get_int('history-limit'),
@@ -125,6 +128,11 @@ export default class ClipItExtension extends Extension {
             GLib.source_remove(this._restoreTimeoutId);
             this._restoreTimeoutId = 0;
         }
+        if (this._pasteTimeoutId) {
+            GLib.source_remove(this._pasteTimeoutId);
+            this._pasteTimeoutId = 0;
+        }
+        this._virtualKeyboard = null;
 
         if (this._popup) {
             this._popup.destroy();
@@ -208,6 +216,11 @@ export default class ClipItExtension extends Extension {
             GLib.source_remove(this._restoreTimeoutId);
             this._restoreTimeoutId = 0;
         }
+        if (this._pasteTimeoutId) {
+            GLib.source_remove(this._pasteTimeoutId);
+            this._pasteTimeoutId = 0;
+        }
+        this._virtualKeyboard = null;
 
         // Defer slightly so Main.popModal() returns Wayland focus before setting clipboard owner
         this._restoreTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
@@ -225,8 +238,11 @@ export default class ClipItExtension extends Extension {
         if (entry.type === 'text') {
             const ok = this._monitor.setText(entry.text);
             console.log(`[ClipIt] Restored text: ok=${ok}, length=${entry.text.length}`);
-            if (ok && this._settings?.get_boolean('notify-on-restore')) {
-                Main.notify('ClipIt', 'Restored text to clipboard');
+            if (ok) {
+                if (this._settings?.get_boolean('notify-on-restore')) {
+                    Main.notify('ClipIt', 'Restored text to clipboard');
+                }
+                this._scheduleAutoPaste();
             }
             return;
         }
@@ -237,13 +253,49 @@ export default class ClipItExtension extends Extension {
                 if (bytes) {
                     const ok = this._monitor.setImage(entry.mimeType, bytes);
                     console.log(`[ClipIt] Restored image: ok=${ok}, mime=${entry.mimeType}, bytes=${bytes.get_size()}`);
-                    if (ok && this._settings?.get_boolean('notify-on-restore')) {
-                        Main.notify('ClipIt', 'Restored image to clipboard');
+                    if (ok) {
+                        if (this._settings?.get_boolean('notify-on-restore')) {
+                            Main.notify('ClipIt', 'Restored image to clipboard');
+                        }
+                        this._scheduleAutoPaste();
                     }
                 }
             } catch (err) {
                 console.error(`[ClipIt] Failed to restore image: ${err.message}`);
             }
+        }
+    }
+
+    _scheduleAutoPaste() {
+        if (!this._settings?.get_boolean('auto-paste')) {
+            return;
+        }
+        if (this._pasteTimeoutId) {
+            GLib.source_remove(this._pasteTimeoutId);
+            this._pasteTimeoutId = 0;
+        }
+        this._pasteTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 60, () => {
+            this._pasteTimeoutId = 0;
+            this._triggerPaste();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _triggerPaste() {
+        try {
+            if (!this._virtualKeyboard) {
+                const seat = Clutter.get_default_backend().get_default_seat();
+                this._virtualKeyboard = seat.create_virtual_device(
+                    Clutter.InputDeviceType.KEYBOARD_DEVICE
+                );
+            }
+            const now = GLib.get_monotonic_time();
+            this._virtualKeyboard.notify_keyval(now, Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+            this._virtualKeyboard.notify_keyval(now, Clutter.KEY_v, Clutter.KeyState.PRESSED);
+            this._virtualKeyboard.notify_keyval(now, Clutter.KEY_v, Clutter.KeyState.RELEASED);
+            this._virtualKeyboard.notify_keyval(now, Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+        } catch (err) {
+            console.error(`[ClipIt] Auto-paste failed: ${err.message}`);
         }
     }
 }
