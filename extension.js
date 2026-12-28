@@ -1,8 +1,11 @@
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {ClipboardMonitor} from './clipboardMonitor.js';
 import {HistoryManager} from './historyManager.js';
@@ -63,11 +66,16 @@ export default class ClipItExtension extends Extension {
             },
         });
 
+        this._createIndicator();
+
         this._connectSetting('changed::history-limit', () => {
             this._history?.setLimit(this._settings.get_int('history-limit'));
         });
         this._connectSetting('changed::private-mode', () => {
-            this._monitor?.setPaused(this._settings.get_boolean('private-mode'));
+            const paused = this._settings.get_boolean('private-mode');
+            this._monitor?.setPaused(paused);
+            this._privateSwitch?.setToggleState(paused);
+            this._updateIndicatorStyle(paused);
         });
         this._connectSetting('changed::capture-images', () => {
             this._monitor?.setCaptureImages(this._settings.get_boolean('capture-images'));
@@ -104,6 +112,13 @@ export default class ClipItExtension extends Extension {
         }
         this._signalIds = [];
 
+        if (this._indicator) {
+            this._indicator.destroy();
+            this._indicator = null;
+            this._indicatorIcon = null;
+            this._privateSwitch = null;
+        }
+
         if (this._popup) {
             this._popup.destroy();
             this._popup = null;
@@ -118,6 +133,52 @@ export default class ClipItExtension extends Extension {
         this._storage = null;
         this._settings = null;
         console.log('[ClipIt] Disabled');
+    }
+
+    _createIndicator() {
+        this._indicator = new PanelMenu.Button(0.0, 'ClipIt', false);
+        this._indicatorIcon = new St.Icon({
+            icon_name: 'edit-paste-symbolic',
+            style_class: 'system-status-icon',
+        });
+        this._indicator.add_child(this._indicatorIcon);
+
+        const openItem = new PopupMenu.PopupMenuItem('Open Clipboard History');
+        openItem.connect('activate', () => {
+            this._popup?.open();
+        });
+        this._indicator.menu.addMenuItem(openItem);
+
+        const paused = this._settings.get_boolean('private-mode');
+        this._privateSwitch = new PopupMenu.PopupSwitchMenuItem('Private Mode', paused);
+        this._privateSwitch.connect('toggled', (_item, state) => {
+            this._settings.set_boolean('private-mode', state);
+        });
+        this._indicator.menu.addMenuItem(this._privateSwitch);
+
+        const clearItem = new PopupMenu.PopupMenuItem('Clear Unpinned');
+        clearItem.connect('activate', () => {
+            this._history?.clearUnpinned();
+        });
+        this._indicator.menu.addMenuItem(clearItem);
+
+        this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        const prefsItem = new PopupMenu.PopupMenuItem('Preferences');
+        prefsItem.connect('activate', () => {
+            this.openPreferences();
+        });
+        this._indicator.menu.addMenuItem(prefsItem);
+
+        this._updateIndicatorStyle(paused);
+        Main.panel.addToStatusArea('clipit-indicator', this._indicator);
+    }
+
+    _updateIndicatorStyle(paused) {
+        if (!this._indicatorIcon) {
+            return;
+        }
+        this._indicatorIcon.opacity = paused ? 110 : 255;
     }
 
     _connectSetting(signal, handler) {

@@ -205,10 +205,8 @@ export class ClipItPopup {
         });
         this._scrollView.add_child(this._listBox);
 
-        Main.layoutManager.addChrome(this._backdrop, {
-            affectsInputRegion: true,
-            trackFullscreen: true,
-        });
+        Main.uiGroup.add_child(this._backdrop);
+        this._backdrop.hide();
     }
 
     toggle() {
@@ -548,7 +546,7 @@ export class ClipItPopup {
     destroy() {
         this.close();
         if (this._backdrop) {
-            Main.layoutManager.removeChrome(this._backdrop);
+            Main.uiGroup.remove_child(this._backdrop);
             this._backdrop.destroy();
             this._backdrop = null;
         }
