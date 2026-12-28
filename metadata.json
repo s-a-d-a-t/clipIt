@@ -1,0 +1,7 @@
+{
+  "uuid": "clipit@local",
+  "name": "ClipIt (PoC)",
+  "description": "Minimal clipboard detection proof of concept for GNOME Shell 46.",
+  "shell-version": ["46"],
+  "version": 1
+}
