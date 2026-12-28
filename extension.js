@@ -1,3 +1,4 @@
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -17,6 +18,7 @@ export default class ClipItExtension extends Extension {
         this._settings = this.getSettings();
         this._storage = new Storage();
         this._signalIds = [];
+        this._restoreTimeoutId = 0;
 
         this._history = new HistoryManager(this._storage, {
             limit: this._settings.get_int('history-limit'),
@@ -119,6 +121,11 @@ export default class ClipItExtension extends Extension {
             this._privateSwitch = null;
         }
 
+        if (this._restoreTimeoutId) {
+            GLib.source_remove(this._restoreTimeoutId);
+            this._restoreTimeoutId = 0;
+        }
+
         if (this._popup) {
             this._popup.destroy();
             this._popup = null;
@@ -192,13 +199,33 @@ export default class ClipItExtension extends Extension {
         this._monitor.setMaxImageBytes(this._settings.get_int('max-image-size-mb') * 1024 * 1024);
     }
 
-    async _restoreEntry(entry) {
+    _restoreEntry(entry) {
+        if (!entry || !this._monitor) {
+            return;
+        }
+
+        if (this._restoreTimeoutId) {
+            GLib.source_remove(this._restoreTimeoutId);
+            this._restoreTimeoutId = 0;
+        }
+
+        // Defer slightly so Main.popModal() returns Wayland focus before setting clipboard owner
+        this._restoreTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
+            this._restoreTimeoutId = 0;
+            this._applyRestore(entry);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    async _applyRestore(entry) {
         if (!entry || !this._monitor) {
             return;
         }
 
         if (entry.type === 'text') {
-            if (this._monitor.setText(entry.text) && this._settings?.get_boolean('notify-on-restore')) {
+            const ok = this._monitor.setText(entry.text);
+            console.log(`[ClipIt] Restored text: ok=${ok}, length=${entry.text.length}`);
+            if (ok && this._settings?.get_boolean('notify-on-restore')) {
                 Main.notify('ClipIt', 'Restored text to clipboard');
             }
             return;
@@ -207,8 +234,10 @@ export default class ClipItExtension extends Extension {
         if (entry.type === 'image') {
             try {
                 const bytes = await this._history.loadImageBytes(entry);
-                if (bytes && this._monitor.setImage(entry.mimeType, bytes)) {
-                    if (this._settings?.get_boolean('notify-on-restore')) {
+                if (bytes) {
+                    const ok = this._monitor.setImage(entry.mimeType, bytes);
+                    console.log(`[ClipIt] Restored image: ok=${ok}, mime=${entry.mimeType}, bytes=${bytes.get_size()}`);
+                    if (ok && this._settings?.get_boolean('notify-on-restore')) {
                         Main.notify('ClipIt', 'Restored image to clipboard');
                     }
                 }
