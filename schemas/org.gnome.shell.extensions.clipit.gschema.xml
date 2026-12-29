@@ -48,5 +48,10 @@
       <summary>Auto-paste on select</summary>
       <description>Automatically paste the selected item into the active window after restoring it.</description>
     </key>
-  </schema>
+    <key name="show-emoji-tab" type="b">
+    <default>true</default>
+    <summary>Show emoji tab</summary>
+    <description>Show an Emoji tab in the clipboard popup for quick emoji insertion.</description>
+  </key>
+</schema>
 </schemalist>

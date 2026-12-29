@@ -3,6 +3,8 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {EMOJI_CATEGORIES} from './emojiData.js';
+
 const MAX_PREVIEW_CHARS = 140;
 
 function formatRelativeTime(timestamp) {
@@ -53,12 +55,14 @@ export class ClipItPopup {
         onTogglePrivate,
         isPrivateMode,
         onClearUnpinned,
+        showEmojiTab = true,
     }) {
         this._history = historyManager;
         this._onSelect = onSelect;
         this._onTogglePrivate = onTogglePrivate;
         this._isPrivateMode = isPrivateMode;
         this._onClearUnpinned = onClearUnpinned;
+        this._showEmojiTab = showEmojiTab;
 
         this._isOpen = false;
         this._grab = null;
@@ -163,7 +167,11 @@ export class ClipItPopup {
         });
         this._panel.add_child(filterBar);
 
-        for (const [key, label] of [['all', 'All'], ['text', 'Text'], ['image', 'Images']]) {
+        const tabs = [['all', 'All'], ['text', 'Text'], ['image', 'Images']];
+        if (this._showEmojiTab) {
+            tabs.push(['emoji', 'Emoji']);
+        }
+        for (const [key, label] of tabs) {
             const btn = new St.Button({
                 label,
                 style_class: 'clipit-filter-btn',
@@ -263,6 +271,10 @@ export class ClipItPopup {
         this._rows = [];
 
         const query = this._searchEntry.get_text();
+        if (this._filterType === 'emoji') {
+            this._renderEmojiGrid(query);
+            return;
+        }
         let matches = this._history.search(query);
         if (this._filterType !== 'all') {
             matches = matches.filter(e => e.type === this._filterType);
@@ -301,6 +313,57 @@ export class ClipItPopup {
             this._selectedIndex = Math.max(0, this._rows.length - 1);
         }
         this._updateSelectionHighlight();
+    }
+
+    _renderEmojiGrid(query) {
+        this._listBox.destroy_all_children();
+        this._rows = [];
+        const q = (query ?? '').trim().toLowerCase();
+        for (const cat of EMOJI_CATEGORIES) {
+            const filtered = q
+                ? cat.emojis.filter(e => e.includes(q) || cat.name.toLowerCase().includes(q))
+                : cat.emojis;
+            // note: emoji char won't match text query well; if query, show all in matching category name or emoji contains
+            if (filtered.length === 0 && !cat.name.toLowerCase().includes(q)) {
+                continue;
+            }
+            const list = (q && !cat.name.toLowerCase().includes(q)) ? filtered : cat.emojis;
+            if (list.length === 0) continue;
+            this._addSectionLabel(cat.name);
+            const grid = new St.BoxLayout({ x_expand: true });
+            // wrap via multiple rows manually
+            let rowBox = new St.BoxLayout({ x_expand: true });
+            this._listBox.add_child(rowBox);
+            let count = 0;
+            for (const em of list) {
+                if (q && !cat.name.toLowerCase().includes(q) && !em.includes(q)) {
+                    continue;
+                }
+                const btn = new St.Button({
+                    label: em,
+                    style_class: 'clipit-emoji-btn',
+                    can_focus: true,
+                });
+                btn.connect('clicked', () => {
+                    this.close();
+                    this._onSelect({type: 'text', text: em, id: null});
+                });
+                rowBox.add_child(btn);
+                count++;
+                if (count % 10 === 0) {
+                    rowBox = new St.BoxLayout({ x_expand: true });
+                    this._listBox.add_child(rowBox);
+                }
+            }
+        }
+        if (this._listBox.get_children().length === 0) {
+            const emptyLabel = new St.Label({
+                text: 'No matching emoji.',
+                style_class: 'clipit-empty',
+                x_align: Clutter.ActorAlign.CENTER,
+            });
+            this._listBox.add_child(emptyLabel);
+        }
     }
 
     _updatePrivateUI() {

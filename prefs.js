@@ -49,6 +49,13 @@ export default class ClipItPreferences extends ExtensionPreferences {
         settings.bind('auto-paste', autoPasteRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         historyGroup.add(autoPasteRow);
 
+        const emojiTabRow = new Adw.SwitchRow({
+            title: 'Show Emoji Tab',
+            subtitle: 'Show an Emoji tab in the popup for quick emoji insertion',
+        });
+        settings.bind('show-emoji-tab', emojiTabRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        historyGroup.add(emojiTabRow);
+
         // Capture rules section
         const captureGroup = new Adw.PreferencesGroup({
             title: 'Capture Rules',

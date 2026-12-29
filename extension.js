@@ -69,6 +69,7 @@ export default class ClipItExtension extends Extension {
             onClearUnpinned: () => {
                 this._history?.clearUnpinned();
             },
+            showEmojiTab: this._settings?.get_boolean('show-emoji-tab') ?? true,
         });
 
         this._createIndicator();
