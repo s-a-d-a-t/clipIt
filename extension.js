@@ -89,6 +89,9 @@ export default class ClipItExtension extends Extension {
         this._connectSetting('changed::max-image-size-mb', () => {
             this._monitor?.setMaxImageBytes(this._settings.get_int('max-image-size-mb') * 1024 * 1024);
         });
+        this._connectSetting('changed::show-emoji-tab', () => {
+            this._popup?.setShowEmojiTab(this._settings.get_boolean('show-emoji-tab'));
+        });
 
         Main.wm.addKeybinding(
             'toggle-shortcut',

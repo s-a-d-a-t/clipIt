@@ -167,16 +167,16 @@ export class ClipItPopup {
         });
         this._panel.add_child(filterBar);
 
-        const tabs = [['all', 'All'], ['text', 'Text'], ['image', 'Images']];
-        if (this._showEmojiTab) {
-            tabs.push(['emoji', 'Emoji']);
-        }
+        const tabs = [['all', 'All'], ['text', 'Text'], ['image', 'Images'], ['emoji', 'Emoji']];
         for (const [key, label] of tabs) {
             const btn = new St.Button({
                 label,
                 style_class: 'clipit-filter-btn',
                 can_focus: false,
             });
+            if (key === 'emoji' && !this._showEmojiTab) {
+                btn.visible = false;
+            }
             btn.connect('clicked', () => {
                 this._filterType = key;
                 this._selectedIndex = 0;
@@ -315,29 +315,38 @@ export class ClipItPopup {
         this._updateSelectionHighlight();
     }
 
+    setShowEmojiTab(enabled) {
+        this._showEmojiTab = Boolean(enabled);
+        const emojiBtn = this._filterButtons['emoji'];
+        if (emojiBtn) {
+            emojiBtn.visible = this._showEmojiTab;
+        }
+        if (!this._showEmojiTab && this._filterType === 'emoji') {
+            this._filterType = 'all';
+            this._updateFilterButtons();
+            this.refresh();
+        }
+    }
+
     _renderEmojiGrid(query) {
         this._listBox.destroy_all_children();
         this._rows = [];
         const q = (query ?? '').trim().toLowerCase();
         for (const cat of EMOJI_CATEGORIES) {
-            const filtered = q
-                ? cat.emojis.filter(e => e.includes(q) || cat.name.toLowerCase().includes(q))
+            const catMatch = q && cat.name.toLowerCase().includes(q);
+            const list = (q && !catMatch)
+                ? cat.emojis.filter(e => e.includes(q))
                 : cat.emojis;
-            // note: emoji char won't match text query well; if query, show all in matching category name or emoji contains
-            if (filtered.length === 0 && !cat.name.toLowerCase().includes(q)) {
+            if (list.length === 0) {
                 continue;
             }
-            const list = (q && !cat.name.toLowerCase().includes(q)) ? filtered : cat.emojis;
-            if (list.length === 0) continue;
             this._addSectionLabel(cat.name);
-            const grid = new St.BoxLayout({ x_expand: true });
-            // wrap via multiple rows manually
-            let rowBox = new St.BoxLayout({ x_expand: true });
-            this._listBox.add_child(rowBox);
+            let rowBox = null;
             let count = 0;
             for (const em of list) {
-                if (q && !cat.name.toLowerCase().includes(q) && !em.includes(q)) {
-                    continue;
+                if (count % 10 === 0) {
+                    rowBox = new St.BoxLayout({x_expand: true});
+                    this._listBox.add_child(rowBox);
                 }
                 const btn = new St.Button({
                     label: em,
@@ -350,10 +359,6 @@ export class ClipItPopup {
                 });
                 rowBox.add_child(btn);
                 count++;
-                if (count % 10 === 0) {
-                    rowBox = new St.BoxLayout({ x_expand: true });
-                    this._listBox.add_child(rowBox);
-                }
             }
         }
         if (this._listBox.get_children().length === 0) {
