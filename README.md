@@ -14,12 +14,13 @@ A lightweight, native clipboard history extension for GNOME Shell 45–49 (Ubunt
 * **Text & Image Capture:** Automatically detects copied text, URLs, screenshots, and images via `Meta.Selection` and `St.Clipboard`.
 * **Local Persistence:** Stores history and image/thumbnail files locally under `~/.local/share/clipit/` using atomic file writes (no Base64 blobs in JSON, no external databases or daemons).
 * **Popup Interface (`Super + V`):**
-  * Live search bar and type filter tabs (`All`, `Text`, `Images`).
+  * Live search bar and type filter tabs (`All`, `Text`, `Images`, `Emoji`).
+  * Built-in Emoji picker tab with categorized emojis, category search, and one-click insertion.
   * Pinned and Recent sections with image thumbnails and URL/size metadata.
-  * Top-bar indicator menu for quick access, Private Mode, clearing unpinned items, and Preferences.
+  * Auto-paste on selection (optional, via Preferences) and top-bar indicator menu for quick access, Private Mode, clearing unpinned items, and Preferences.
 * **Privacy & Preferences:**
   * Private Mode to pause clipboard monitoring.
-  * Configurable history limit (`10`–`500`, default `50`), max image size (`1`–`50 MB`), whitespace-only filtering, and optional copy/restore notifications.
+  * Configurable history limit (`10`–`500`, default `50`), max image size (`1`–`50 MB`), whitespace-only filtering, auto-paste toggle, Emoji tab toggle, and optional copy/restore notifications.
 
 ---
 
@@ -46,6 +47,7 @@ clipIt/
 ├── historyManager.js      # Deduplication, pinning, search, history limits
 ├── storage.js             # Local storage & async GdkPixbuf thumbnails
 ├── popup.js               # Native St popup UI & keyboard navigation
+├── emojiData.js           # Categorized emoji set for the Emoji tab
 ├── prefs.js               # Adwaita preferences window
 ├── stylesheet.css         # Popup styling
 └── schemas/
@@ -75,7 +77,7 @@ glib-compile-schemas schemas/
 
 ```bash
 mkdir -p ~/.local/share/gnome-shell/extensions/clipit@local
-cp -r metadata.json extension.js clipboardMonitor.js historyManager.js storage.js popup.js prefs.js stylesheet.css schemas ~/.local/share/gnome-shell/extensions/clipit@local/
+cp -r metadata.json extension.js clipboardMonitor.js historyManager.js storage.js popup.js emojiData.js prefs.js stylesheet.css schemas ~/.local/share/gnome-shell/extensions/clipit@local/
 ```
 
 ### 3. Free `Super + V` (Optional, Recommended)
