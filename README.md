@@ -20,7 +20,7 @@ A lightweight, native clipboard history extension for GNOME Shell 45–49 (Ubunt
   * Auto-paste on selection (optional, via Preferences) and top-bar indicator menu for quick access, Private Mode, clearing unpinned items, and Preferences.
 * **Privacy & Preferences:**
   * Private Mode to pause clipboard monitoring.
-  * Configurable history limit (`10`–`500`, default `50`), max image size (`1`–`50 MB`), whitespace-only filtering, auto-paste toggle, Emoji tab toggle, and optional copy/restore notifications.
+  * Configurable history limit (`10`–`500`, default `50`), popup size (`width` / `height` in pixels), max image size (`1`–`50 MB`), whitespace-only filtering, auto-paste toggle, Emoji tab toggle, and optional copy/restore notifications.
 
 ---
 
