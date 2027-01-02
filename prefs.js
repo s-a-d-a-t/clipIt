@@ -124,5 +124,40 @@ export default class ClipItPreferences extends ExtensionPreferences {
             subtitle: shortcuts[0] ?? '<Super>v',
         });
         shortcutGroup.add(shortcutRow);
+
+        // Popup size section
+        const sizeGroup = new Adw.PreferencesGroup({
+            title: 'Popup Size',
+            description: 'Adjust the dimensions of the Super + V clipboard popup.',
+        });
+        page.add(sizeGroup);
+
+        const widthRow = new Adw.SpinRow({
+            title: 'Popup Width (px)',
+            subtitle: 'Width in pixels (360–1200)',
+            adjustment: new Gtk.Adjustment({
+                lower: 360,
+                upper: 1200,
+                step_increment: 20,
+                page_increment: 100,
+                value: settings.get_int('popup-width'),
+            }),
+        });
+        settings.bind('popup-width', widthRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        sizeGroup.add(widthRow);
+
+        const heightRow = new Adw.SpinRow({
+            title: 'Popup Height (px)',
+            subtitle: 'Height in pixels (360–1000)',
+            adjustment: new Gtk.Adjustment({
+                lower: 360,
+                upper: 1000,
+                step_increment: 20,
+                page_increment: 100,
+                value: settings.get_int('popup-height'),
+            }),
+        });
+        settings.bind('popup-height', heightRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        sizeGroup.add(heightRow);
     }
 }

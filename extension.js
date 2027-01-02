@@ -70,6 +70,8 @@ export default class ClipItExtension extends Extension {
                 this._history?.clearUnpinned();
             },
             showEmojiTab: this._settings?.get_boolean('show-emoji-tab') ?? true,
+            popupWidth: this._settings?.get_int('popup-width') ?? 560,
+            popupHeight: this._settings?.get_int('popup-height') ?? 640,
         });
 
         this._createIndicator();
@@ -91,6 +93,18 @@ export default class ClipItExtension extends Extension {
         });
         this._connectSetting('changed::show-emoji-tab', () => {
             this._popup?.setShowEmojiTab(this._settings.get_boolean('show-emoji-tab'));
+        });
+        this._connectSetting('changed::popup-width', () => {
+            this._popup?.setSize(
+                this._settings.get_int('popup-width'),
+                this._settings.get_int('popup-height')
+            );
+        });
+        this._connectSetting('changed::popup-height', () => {
+            this._popup?.setSize(
+                this._settings.get_int('popup-width'),
+                this._settings.get_int('popup-height')
+            );
         });
 
         Main.wm.addKeybinding(

@@ -56,6 +56,8 @@ export class ClipItPopup {
         isPrivateMode,
         onClearUnpinned,
         showEmojiTab = true,
+        popupWidth = 560,
+        popupHeight = 640,
     }) {
         this._history = historyManager;
         this._onSelect = onSelect;
@@ -63,6 +65,8 @@ export class ClipItPopup {
         this._isPrivateMode = isPrivateMode;
         this._onClearUnpinned = onClearUnpinned;
         this._showEmojiTab = showEmojiTab;
+        this._popupWidth = popupWidth;
+        this._popupHeight = popupHeight;
 
         this._isOpen = false;
         this._grab = null;
@@ -233,6 +237,7 @@ export class ClipItPopup {
         const monitor = Main.layoutManager.currentMonitor;
         this._backdrop.set_position(monitor.x, monitor.y);
         this._backdrop.set_size(monitor.width, monitor.height);
+        this._applySize(monitor);
 
         this._searchEntry.set_text('');
         this._filterType = 'all';
@@ -315,6 +320,27 @@ export class ClipItPopup {
         this._updateSelectionHighlight();
     }
 
+    setSize(width, height) {
+        this._popupWidth = width;
+        this._popupHeight = height;
+        const monitor = Main.layoutManager.currentMonitor;
+        if (monitor) {
+            this._applySize(monitor);
+        }
+        if (this._isOpen && this._filterType === 'emoji') {
+            this.refresh();
+        }
+    }
+
+    _applySize(monitor) {
+        if (!this._panel || !monitor) {
+            return;
+        }
+        const w = Math.min(Math.max(360, this._popupWidth), Math.max(360, monitor.width - 40));
+        const h = Math.min(Math.max(360, this._popupHeight), Math.max(360, monitor.height - 80));
+        this._panel.set_style(`width: ${w}px; height: ${h}px;`);
+    }
+
     setShowEmojiTab(enabled) {
         this._showEmojiTab = Boolean(enabled);
         const emojiBtn = this._filterButtons['emoji'];
@@ -341,10 +367,11 @@ export class ClipItPopup {
                 continue;
             }
             this._addSectionLabel(cat.name);
+            const cols = Math.max(6, Math.floor((this._popupWidth - 48) / 42));
             let rowBox = null;
             let count = 0;
             for (const em of list) {
-                if (count % 10 === 0) {
+                if (count % cols === 0) {
                     rowBox = new St.BoxLayout({x_expand: true});
                     this._listBox.add_child(rowBox);
                 }

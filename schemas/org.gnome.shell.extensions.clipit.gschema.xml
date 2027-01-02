@@ -53,5 +53,17 @@
     <summary>Show emoji tab</summary>
     <description>Show an Emoji tab in the clipboard popup for quick emoji insertion.</description>
   </key>
+    <key name="popup-width" type="i">
+      <default>560</default>
+      <range min="360" max="1200"/>
+      <summary>Popup width (px)</summary>
+      <description>Width of the clipboard history popup in pixels.</description>
+    </key>
+    <key name="popup-height" type="i">
+      <default>640</default>
+      <range min="360" max="1000"/>
+      <summary>Popup height (px)</summary>
+      <description>Height of the clipboard history popup in pixels.</description>
+    </key>
 </schema>
 </schemalist>
